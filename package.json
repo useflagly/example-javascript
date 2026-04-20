@@ -1,0 +1,12 @@
+{
+  "name": "example-javascript",
+  "version": "1.0.0",
+  "description": "Exemplo de uso do SDK JavaScript do UseFlagly",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@useflagly/sdk-javascript": "latest"
+  }
+}
