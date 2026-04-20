@@ -2,53 +2,58 @@
 
 Exemplo de uso do SDK JavaScript do [UseFlagly](https://useflagly.com.br).
 
-## Instalação
+## Pré-requisitos
 
-```bash
-npm install
-```
+- Node.js 20+ (ou Docker)
 
 ## Configuração
 
-Defina sua API key como variável de ambiente:
+Crie um arquivo `.env` (ou copie o `.env` da raiz do repositório de exemplos):
 
-```bash
-export FLAGLY_API_KEY="sua-api-key-aqui"
+```env
+FLAGLY_API_KEY=sua-api-key-aqui
+FLAGLY_IDENTIFIER=seu-identifier
+FLAGLY_SLUG=seu-slug
+FLAGLY_ENVIRONMENT=HML
 ```
 
-## Executar
+## Executar com Docker
 
 ```bash
+docker build -t example-javascript .
+docker run --rm --env-file .env example-javascript
+```
+
+## Executar localmente
+
+```bash
+npm install
 npm start
 ```
 
 ## O que o exemplo demonstra
 
-- Validar um **Feature Flag** com identificador e contexto
-- Validar um **Flow**
-- Validar um **Cenário**
-- Validar uma **parte de Flow**
-- Obter o cache de um flag
+1. **Initialize** — registra o identifier+slug e inicia a avaliação assíncrona
+2. **GetResult** — obtém a árvore de resultados com todos os slugs avaliados
+3. Itera o resultado chamando **validateFlow**, **validateFlowPart** e **validateFlag** com os slugs reais
 
-## Documentação do SDK
-
-Instale via npm:
+## SDK
 
 ```bash
 npm install @useflagly/sdk-javascript
 ```
 
-### Uso básico
-
 ```js
 import { UseFlaglyClient } from '@useflagly/sdk-javascript';
 
-const client = new UseFlaglyClient({
-  token: 'SUA_API_KEY',
-});
+const client = new UseFlaglyClient({ token: 'SUA_API_KEY' });
 
-const result = await client.validateFlag('meu-flag', {
-  identifier: 'user-123',
-  context: { plano: 'premium' },
-});
+// 1. Inicializar
+await client.initializeFlags({ identifier: 'user-123', slug: 'meu-slug' }, 'HML');
+
+// 2. Obter resultado
+const result = await client.getResult('user-123');
+
+// 3. Validar flags
+const flag = await client.validateFlag('meu-flag', { identifier: 'user-123' }, 'HML');
 ```
